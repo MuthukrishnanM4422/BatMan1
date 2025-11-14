@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Player - Multi Device Kahoot</title>
+    <link rel="stylesheet" href="styles/main.css">
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🎯 Player</h1>
+            <div style="display: flex; gap: 10px; justify-content: center; align-items: center; margin-top: 10px;">
+                <button onclick="window.location.href='index.html'" class="home-btn">🏠 Home</button>
+                <button onclick="toggleTTS()" class="tts-btn" id="tts-toggle" style="background: var(--danger); padding: 8px 15px; border-radius: 20px; border: none; color: white; cursor: pointer;">
+                    🔇 TTS: Off
+                </button>
+            </div>
+        </div>
+
+        <!-- Join Screen -->
+        <div id="join-screen" class="card">
+            <h2>Join Game</h2>
+            <div class="connection-status-small">
+                <span id="player-connection-status">🌐 Multi-Device Ready</span>
+            </div>
+            <div class="form-group">
+                <label for="game-pin">Game PIN</label>
+                <input type="text" id="game-pin" placeholder="Enter 6-digit PIN" maxlength="6">
+            </div>
+            <div class="form-group">
+                <label for="player-name">Your Name</label>
+                <input type="text" id="player-name" placeholder="Enter your name">
+            </div>
+            <button onclick="joinGame()" class="success">Join Game</button>
+            
+            <!-- TTS Info for Players -->
+            <div style="margin-top: 15px; padding: 10px; background: #2a2a2a; border-radius: 8px; border-left: 4px solid var(--primary);">
+                <p style="margin: 0; font-size: 0.9em; color: var(--text-secondary);">
+                    <strong>💡 TTS Feature:</strong> Enable TTS to hear questions read aloud with 5-second warnings!
+                </p>
+            </div>
+        </div>
+
+        <!-- Waiting Screen -->
+        <div id="waiting-screen" class="card hidden">
+            <h2>⏳ Waiting for Game to Start</h2>
+            <div class="player-info">
+                <p>You've joined as: <strong id="player-display-name"></strong></p>
+                <p>Game PIN: <strong id="display-game-pin"></strong></p>
+            </div>
+            
+            <!-- Live Leaderboard in Waiting Screen -->
+            <div class="live-scores-waiting">
+                <h3>📊 Current Scores</h3>
+                <div class="leaderboard-mini" id="waiting-leaderboard">
+                    <p class="no-data">No scores yet</p>
+                </div>
+            </div>
+            
+            <div class="waiting-message">
+                <div class="loading-spinner"></div>
+                <p>Waiting for the host to start the game...</p>
+                <p class="small">You can join from any device - real-time sync enabled!</p>
+                
+                <!-- TTS Reminder -->
+                <div style="margin-top: 15px; padding: 10px; background: rgba(187, 134, 252, 0.1); border-radius: 8px; border: 1px solid var(--primary);">
+                    <p style="margin: 0; font-size: 0.9em;">
+                        <strong>🔊 TTS Status:</strong> <span id="tts-status-waiting">Disabled</span>
+                    </p>
+                </div>
+            </div>
+            <div class="players-waiting">
+                <h3>Players in Lobby:</h3>
+                <div class="player-list" id="lobby-players"></div>
+            </div>
+        </div>
+
+        <!-- Game Screen -->
+        <div id="game-screen" class="card hidden">
+            <div class="question-header">
+                <div class="question-number">Question <span id="q-number">1</span></div>
+                <div class="timer-large" id="game-timer">00.00s</div>
+            </div>
+            
+            <div class="question-text" id="game-question-text">
+                Question will appear here
+            </div>
+            
+            <!-- TTS Status in Game -->
+            <div id="tts-status-game" style="text-align: center; margin: 10px 0; padding: 8px; background: rgba(187, 134, 252, 0.1); border-radius: 8px; font-size: 0.9em;">
+                🔇 TTS: Off - Questions and 5-second warnings disabled
+            </div>
+            
+            <!-- Answer Progress Bar -->
+            <div id="answer-progress" style="margin: 15px 0;"></div>
+            
+            <div class="options-container" id="game-options">
+                <!-- Options will be populated here -->
+            </div>
+            
+            <div class="answer-feedback hidden" id="answer-feedback">
+                <!-- Feedback will be shown here -->
+            </div>
+            
+            <!-- Live Scores During Game -->
+            <div class="live-scores-game">
+                <h3>🏆 Live Scores</h3>
+                <div class="leaderboard-mini" id="game-leaderboard">
+                    <p class="no-data">Scores will appear here</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Results Screen -->
+        <div id="results-screen" class="card hidden">
+            <h2>🏆 Game Results</h2>
+            <div class="player-final-score">
+                <h3>Your Final Score: <span id="final-score">0</span> points</h3>
+                <!-- Achievement message will be inserted here -->
+            </div>
+            
+            <!-- Enhanced Final Leaderboard -->
+            <div class="final-results-container">
+                <h3>📊 Final Standings</h3>
+                <div class="leaderboard-final" id="final-leaderboard">
+                    <!-- Leaderboard will be populated here -->
+                </div>
+            </div>
+            
+            <div class="question-by-question-results">
+                <h3>📋 Question Results</h3>
+                <div id="question-history">
+                    <!-- Question history will be populated here -->
+                </div>
+            </div>
+            
+            <div class="controls">
+                <button onclick="leaveGame()" class="secondary">Leave Game</button>
+                <button onclick="playAgain()" class="success">Play Again</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="scripts/shared-storage-firebase.js"></script>
+    <script src="scripts/player.js"></script>
+
+    <script>
+        // Player TTS State Management - SIMPLIFIED (Question + 5-second warnings only)
+        let playerTtsEnabled = false;
+
+        function toggleTTS() {
+            playerTtsEnabled = !playerTtsEnabled;
+            const ttsButton = document.getElementById('tts-toggle');
+            const ttsStatusWaiting = document.getElementById('tts-status-waiting');
+            const ttsStatusGame = document.getElementById('tts-status-game');
+            
+            if (playerTtsEnabled) {
+                ttsButton.innerHTML = '🔊 TTS: On';
+                ttsButton.style.background = 'var(--success)';
+                if (ttsStatusWaiting) ttsStatusWaiting.textContent = 'Enabled - Questions + 5-second warnings';
+                if (ttsStatusGame) ttsStatusGame.innerHTML = '🔊 TTS: On - Questions + 5-second warnings enabled';
+                speakTextPlayer('Text to speech enabled. Questions will be read aloud with 5-second warnings.');
+            } else {
+                ttsButton.innerHTML = '🔇 TTS: Off';
+                ttsButton.style.background = 'var(--danger)';
+                if (ttsStatusWaiting) ttsStatusWaiting.textContent = 'Disabled';
+                if (ttsStatusGame) ttsStatusGame.innerHTML = '🔇 TTS: Off - Questions and 5-second warnings disabled';
+                stopSpeakingPlayer();
+                speakTextPlayer('Text to speech disabled.');
+            }
+        }
+
+        function speakTextPlayer(text) {
+            if (!playerTtsEnabled) return;
+            
+            if ('speechSynthesis' in window) {
+                // Stop any current speech
+                window.speechSynthesis.cancel();
+                
+                const utterance = new SpeechSynthesisUtterance(text);
+                utterance.rate = 0.9; // Slightly slower for better comprehension
+                utterance.pitch = 1.0;
+                utterance.volume = 1.0;
+                
+                // Get available voices and prefer English voices
+                const voices = window.speechSynthesis.getVoices();
+                const englishVoice = voices.find(voice => voice.lang.includes('en'));
+                if (englishVoice) {
+                    utterance.voice = englishVoice;
+                }
+                
+                window.speechSynthesis.speak(utterance);
+            }
+        }
+
+        function stopSpeakingPlayer() {
+            if ('speechSynthesis' in window) {
+                window.speechSynthesis.cancel();
+            }
+        }
+
+        // Initialize voices when available
+        function initVoices() {
+            if ('speechSynthesis' in window) {
+                window.speechSynthesis.onvoiceschanged = function() {
+                    console.log('🎙️ Voices loaded:', window.speechSynthesis.getVoices().length);
+                };
+            }
+        }
+
+        // Make TTS functions available globally for player
+        window.speakTextPlayer = speakTextPlayer;
+        window.stopSpeakingPlayer = stopSpeakingPlayer;
+        window.playerTtsEnabled = () => playerTtsEnabled;
+
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('🔄 Initializing player interface...');
+            initVoices();
+            
+            // Auto-focus on name field
+            setTimeout(() => {
+                const nameField = document.getElementById('player-name');
+                if (nameField && !nameField.value) {
+                    nameField.focus();
+                }
+            }, 500);
+        });
+    </script>
+</body>
+</html>

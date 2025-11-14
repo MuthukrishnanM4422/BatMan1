@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Game Host - Multi Device Kahoot</title>
+    <link rel="stylesheet" href="styles/main.css">
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>👨‍💼 Game Host</h1>
+            <p>Multi-Device Ready - 25 Second Questions</p>
+            <div class="nav-buttons">
+                <button onclick="window.location.href='index.html'">🏠 Home</button>
+                <button onclick="switchTab('setup', event)" class="tab-btn active">Game Setup</button>
+                <button onclick="switchTab('players', event)" class="tab-btn">Players</button>
+                <button onclick="switchTab('control', event)" class="tab-btn">Game Control</button>
+                <button onclick="switchTab('results', event)" class="tab-btn">Results</button>
+            </div>
+            <div class="tts-controls">
+                <button onclick="toggleTTS()" class="tts-btn" id="tts-toggle">
+                    🔇 TTS: Off
+                </button>
+            </div>
+        </div>
+
+        <!-- Game Setup Tab -->
+        <div id="setup" class="tab-content active">
+            <div class="card">
+                <h2>🌐 Connection Status</h2>
+                <button onclick="testConnection()" class="info">Test Multi-Device Connection</button>
+                <div id="connection-test-result"></div>
+            </div>
+
+            <div class="card">
+                <h2>Create New Game</h2>
+                <div class="form-group">
+                    <label for="game-name">Game Name</label>
+                    <input type="text" id="game-name" placeholder="Enter game name">
+                </div>
+                <button onclick="createNewGame()" class="success">Create New Game</button>
+            </div>
+
+            <div class="card">
+                <h2>Current Game</h2>
+                <div class="game-pin" id="current-game-pin">No active game</div>
+                <div class="game-info" id="game-info"></div>
+                <div class="share-section">
+                    <h3>📤 Share Game PIN:</h3>
+                    <div class="share-pin">
+                        <input type="text" id="share-pin-input" readonly>
+                        <button onclick="copyGamePin()" class="success">Copy PIN</button>
+                    </div>
+                    <p>Share this PIN with players on any device!</p>
+                </div>
+            </div>
+
+            <div class="card">
+                <h2>Add Questions</h2>
+                <div class="form-group">
+                    <label for="question-text">Question</label>
+                    <textarea id="question-text" placeholder="Enter your question"></textarea>
+                </div>
+                <div class="options-grid">
+                    <div class="form-group">
+                        <label for="option1">Option 1</label>
+                        <input type="text" id="option1" placeholder="Option 1">
+                    </div>
+                    <div class="form-group">
+                        <label for="option2">Option 2</label>
+                        <input type="text" id="option2" placeholder="Option 2">
+                    </div>
+                    <div class="form-group">
+                        <label for="option3">Option 3</label>
+                        <input type="text" id="option3" placeholder="Option 3">
+                    </div>
+                    <div class="form-group">
+                        <label for="option4">Option 4</label>
+                        <input type="text" id="option4" placeholder="Option 4">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="correct-answer">Correct Answer</label>
+                    <select id="correct-answer">
+                        <option value="1">Option 1</option>
+                        <option value="2">Option 2</option>
+                        <option value="3">Option 3</option>
+                        <option value="4">Option 4</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="time-limit">Time Limit (seconds)</label>
+                    <input type="number" id="time-limit" value="25" min="5" max="60">
+                </div>
+                <button onclick="addQuestion()" class="success">Add Question</button>
+            </div>
+
+            <!-- Predefined Questions Section -->
+            <div class="card">
+                <h2>📚 Predefined Questions - By Difficulty</h2>
+                <p>Load riddles by difficulty level (25 seconds each):</p>
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; margin: 15px 0;">
+                    <button onclick="loadEasyRiddles()" class="success" style="background: var(--success)">Load 50 Easy Riddles</button>
+                    <button onclick="loadMediumRiddles()" class="warning" style="background: var(--warning); color: black">Load 50 Medium Riddles</button>
+                    <button onclick="loadHardRiddles()" class="danger" style="background: var(--danger)">Load 50 Hard Riddles</button>
+                </div>
+                <button onclick="loadAllRiddles()" class="info">Load All 150 Riddles</button>
+                <p class="small">Each question has a 25-second time limit. Questions are organized by difficulty.</p>
+                
+                <div style="margin-top: 20px; padding: 15px; background: #2a2a2a; border-radius: 10px;">
+                    <h4>📊 Question Bank Summary:</h4>
+                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 10px; margin-top: 10px;">
+                        <div style="text-align: center; padding: 10px; background: var(--success); border-radius: 8px;">
+                            <div style="font-size: 1.5em;">50</div>
+                            <div>Easy</div>
+                        </div>
+                        <div style="text-align: center; padding: 10px; background: var(--warning); border-radius: 8px;">
+                            <div style="font-size: 1.5em;">50</div>
+                            <div>Medium</div>
+                        </div>
+                        <div style="text-align: center; padding: 10px; background: var(--danger); border-radius: 8px;">
+                            <div style="font-size: 1.5em;">50</div>
+                            <div>Hard</div>
+                        </div>
+                        <div style="text-align: center; padding: 10px; background: var(--primary); border-radius: 8px;">
+                            <div style="font-size: 1.5em;">150</div>
+                            <div>Total</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <h2>Questions List</h2>
+                <div id="questions-list"></div>
+            </div>
+        </div>
+
+        <!-- Players Tab -->
+        <div id="players" class="tab-content">
+            <div class="card">
+                <h2>👥 Joined Players</h2>
+                <div class="player-list" id="players-list">
+                    <p class="no-data">No players have joined yet</p>
+                </div>
+            </div>
+            
+            <!-- Live Leaderboard in Players Tab -->
+            <div class="card">
+                <h2>🏆 Live Leaderboard</h2>
+                <div class="leaderboard" id="players-leaderboard">
+                    <p class="no-data">Game not started yet</p>
+                </div>
+            </div>
+            
+            <!-- Current Question Results in Players Tab -->
+            <div class="card" id="current-question-results-card" style="display: none;">
+                <h2>📊 Current Question Results</h2>
+                <div id="current-question-results">
+                    <p class="no-data">No question active</p>
+                </div>
+            </div>
+            
+            <!-- Game Progress in Players Tab -->
+            <div class="card" id="game-progress-card" style="display: none;">
+                <h2>📈 Game Progress</h2>
+                <div id="game-progress">
+                    <p class="no-data">Game not started</p>
+                </div>
+            </div>
+            
+            <!-- Question Results Bar -->
+            <div class="card" id="players-question-results-card" style="display: none;">
+                <h2>📋 Question Results</h2>
+                <div id="players-question-results">
+                    <p class="no-data">No question results available yet</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Game Control Tab -->
+        <div id="control" class="tab-content">
+            <div class="card">
+                <h2>Game Control</h2>
+                <div class="controls">
+                    <button onclick="startGame()" id="start-btn" class="success">Start Game</button>
+                    <button onclick="nextQuestion()" id="next-btn" class="hidden">Next Question</button>
+                    <button onclick="endGame()" id="end-btn" class="danger hidden">End Game</button>
+                </div>
+                
+                <div id="current-question-display" class="hidden">
+                    <h3>Current Question</h3>
+                    <div class="question-display">
+                        <h4 id="current-question-text"></h4>
+                        <div class="timer" id="question-timer">00.00s</div>
+                        
+                        <!-- Answer Progress Container -->
+                        <div id="answer-progress-container"></div>
+                        
+                        <div class="options-display" id="current-options"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Results Tab -->
+        <div id="results" class="tab-content">
+            <div class="card">
+                <h2>🏆 Live Results</h2>
+                <div class="leaderboard" id="live-leaderboard">
+                    <p class="no-data">Game not started yet</p>
+                </div>
+            </div>
+            
+            <div class="card">
+                <h2>📊 Question Results</h2>
+                <div id="question-results"></div>
+            </div>
+        </div>
+    </div>
+
+    <script src="scripts/shared-storage-firebase.js"></script>
+    <script src="scripts/questions.js"></script>
+    <script src="scripts/admin.js"></script>
+
+    <script>
+        // TTS State Management
+        let ttsEnabled = false;
+
+        function toggleTTS() {
+            ttsEnabled = !ttsEnabled;
+            const ttsButton = document.getElementById('tts-toggle');
+            if (ttsEnabled) {
+                ttsButton.innerHTML = '🔊 TTS: On';
+                ttsButton.style.background = 'var(--success)';
+                speakText('Text to speech enabled. Questions will be read aloud.');
+            } else {
+                ttsButton.innerHTML = '🔇 TTS: Off';
+                ttsButton.style.background = 'var(--danger)';
+                stopSpeaking();
+                speakText('Text to speech disabled.');
+            }
+        }
+
+        function speakText(text) {
+            if (!ttsEnabled) return;
+            
+            if ('speechSynthesis' in window) {
+                // Stop any current speech
+                window.speechSynthesis.cancel();
+                
+                const utterance = new SpeechSynthesisUtterance(text);
+                utterance.rate = 1.0;
+                utterance.pitch = 1.0;
+                utterance.volume = 1.0;
+                
+                // Get available voices and prefer English voices
+                const voices = window.speechSynthesis.getVoices();
+                const englishVoice = voices.find(voice => voice.lang.includes('en'));
+                if (englishVoice) {
+                    utterance.voice = englishVoice;
+                }
+                
+                window.speechSynthesis.speak(utterance);
+            }
+        }
+
+        function stopSpeaking() {
+            if ('speechSynthesis' in window) {
+                window.speechSynthesis.cancel();
+            }
+        }
+
+        async function testConnection() {
+            const resultElement = document.getElementById('connection-test-result');
+            resultElement.innerHTML = '<p>🧪 Testing multi-device connection...</p>';
+            
+            try {
+                const result = await sharedStorage.testConnection();
+                
+                if (result.multiDevice) {
+                    resultElement.innerHTML = `
+                        <div style="background: var(--success); color: black; padding: 15px; border-radius: 10px;">
+                            <h3>✅ MULTI-DEVICE MODE ACTIVATED!</h3>
+                            <p><strong>Players can join from any device and network</strong></p>
+                            <p>📱 Host on computer → Players join from phones</p>
+                            <p>🌐 Different networks supported</p>
+                            <p>⚡ Real-time synchronization</p>
+                        </div>
+                    `;
+                } else {
+                    resultElement.innerHTML = `
+                        <div style="background: var(--warning); color: black; padding: 15px; border-radius: 10px;">
+                            <h3>🚨 SINGLE DEVICE MODE</h3>
+                            <p>Update Firebase rules to enable multi-device</p>
+                            <p><strong>Current setup only works on single device</strong></p>
+                        </div>
+                    `;
+                }
+            } catch (error) {
+                resultElement.innerHTML = '<p style="color: var(--warning)">⏳ Connection test failed, retrying...</p>';
+                setTimeout(testConnection, 1000);
+            }
+        }
+
+        function copyGamePin() {
+            const pinInput = document.getElementById('share-pin-input');
+            pinInput.select();
+            document.execCommand('copy');
+            alert('Game PIN copied to clipboard! Share it with players.');
+        }
+
+        function switchTab(tabName, event) {
+            document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+            
+            document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+            document.getElementById(tabName).classList.add('active');
+        }
+
+        // Make functions globally available
+        window.speakText = speakText;
+        window.stopSpeaking = stopSpeaking;
+        window.ttsEnabled = () => ttsEnabled;
+
+        // Initialize admin
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('🔄 Starting admin interface...');
+            setTimeout(() => {
+                if (typeof initAdmin !== 'undefined') {
+                    initAdmin();
+                } else {
+                    console.log('⏳ Waiting for admin.js to load...');
+                    setTimeout(() => {
+                        if (typeof initAdmin !== 'undefined') {
+                            initAdmin();
+                        }
+                    }, 1000);
+                }
+            }, 1000);
+        });
+    </script>
+</body>
+</html>
